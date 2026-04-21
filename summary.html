@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Order Summary</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+}
+.container {
+  width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 50px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+p {
+  margin: 8px 0;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>KAAGAPAY Order Summary</h2>
+  <p>Name: <span id="summaryName"></span></p>
+  <p>Product: <span id="summaryProduct"></span></p>
+  <p>Quantity: <span id="summaryQuantity"></span></p>
+  <p>Total Amount: <span id="summaryTotal"></span></p>
+  <p>Pickup Method: <span id="summaryPickup"></span></p>
+  <p>Address: <span id="summaryAddress"></span></p>
+  <p>Thank you for supporting KAAGAPAY. Together, we help people with dementia and Alzheimer’s live safer, more supported lives.</p>
+</div>
+
+<script>
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let c of cookies) {
+    let [key, val] = c.split("=");
+    if (key === name) return decodeURIComponent(val);
+  }
+  return null;
+}
+
+let name = localStorage.getItem("customerName");
+let product = localStorage.getItem("product");
+let quantity = parseInt(localStorage.getItem("quantity"));
+let pickup = localStorage.getItem("pickup");
+let address = localStorage.getItem("address");
+
+let priceMatch = product.match(/\(PHP (\d+)\)/);
+let price = priceMatch ? parseInt(priceMatch[1]) : 0;
+let total = price * quantity;
+
+document.getElementById("summaryName").textContent = name ? name : "No name found";
+document.getElementById("summaryProduct").textContent = product;
+document.getElementById("summaryQuantity").textContent = quantity;
+document.getElementById("summaryTotal").textContent = "PHP " + total;
+document.getElementById("summaryPickup").textContent = pickup;
+document.getElementById("summaryAddress").textContent = address ? address : "N/A";
+</script>
+</body>
+</html>

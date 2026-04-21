@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>KAAGAPAY Pre-Order</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+}
+.container {
+  width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 50px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+input, select {
+  width: 95%;
+  padding: 8px;
+  margin: 8px 0;
+}
+#terms {
+  width: auto;
+}
+button {
+  padding: 10px;
+  width: 100%;
+  margin-top: 5px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  background-color: #45a049;
+}
+.error {
+  color: red;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>KAAGAPAY Device Pre-Order</h2>
+  <p>KAAGAPAY is a supportive device designed to assist people with dementia and Alzheimer’s, while also helping caretakers monitor and guide them. It aims to provide safety, reminders, and peace of mind.</p>
+  
+  <div id="errorMsg" class="error"></div>
+  
+  <form onsubmit="return handleOrder()">
+    <label>Name:</label>
+    <input type="text" id="name">
+    
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="KAAGAPAY Basic (PHP 2500)">KAAGAPAY Basic (PHP 2500)</option>
+      <option value="KAAGAPAY Plus (PHP 3500)">KAAGAPAY Plus (PHP 3500)</option>
+    </select>
+    
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+    
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+    
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+    
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+// COOKIE FUNCTIONS
+function setCookie(name, value, maxAge) {
+  document.cookie = name + "=" + encodeURIComponent(value) + "; max-age=" + maxAge + "; path=/";
+}
+
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let c of cookies) {
+    let [key, val] = c.split("=");
+    if (key === name) return decodeURIComponent(val);
+  }
+  return null;
+}
+
+function deleteCookie(name) {
+  document.cookie = name + "=; max-age=0; path=/";
+}
+
+// VALIDATION
+function validateForm(name, product, quantity, pickup, address, terms) {
+  let errors = [];
+  if (!name) errors.push("Customer name");
+  if (!product) errors.push("Product");
+  if (!quantity || quantity <= 0) errors.push("Quantity");
+  if (!pickup) errors.push("Pickup method");
+  if (pickup === "Delivery" && !address) errors.push("Address");
+  if (!terms) errors.push("Terms must be accepted");
+  return errors;
+}
+
+// MAIN HANDLER
+function handleOrder() {
+  document.getElementById("errorMsg").innerHTML = "";
+  
+  let name = document.getElementById("name").value.trim();
+  let product = document.getElementById("variant").value;
+  let quantity = parseInt(document.getElementById("quantity").value);
+  let pickup = document.getElementById("pickup").value;
+  let address = document.getElementById("address").value.trim();
+  let terms = document.getElementById("terms").checked;
+  
+  let errors = validateForm(name, product, quantity, pickup, address, terms);
+  if (errors.length > 0) {
+    document.getElementById("errorMsg").innerHTML =
+      "The following fields cannot be empty: " + errors.join(", ");
+    return false;
+  }
+  
+  setCookie("customerName", name, 3600);
+  localStorage.setItem("customerName", name);
+  localStorage.setItem("product", product);
+  localStorage.setItem("quantity", quantity);
+  localStorage.setItem("pickup", pickup);
+  localStorage.setItem("address", address);
+  
+  window.location.href = "summary.html";
+  return false;
+}
+
+// LOAD PREVIOUS ORDER
+function loadPreviousOrder() {
+  let name = localStorage.getItem("customerName");
+  let product = localStorage.getItem("product");
+  let quantity = localStorage.getItem("quantity");
+  let pickup = localStorage.getItem("pickup");
+  let address = localStorage.getItem("address");
+  
+  if (!name && !product) {
+    document.getElementById("errorMsg").innerHTML = "No previous order data";
+    return;
+  }
+  
+  if (name) document.getElementById("name").value = name;
+  if (product) document.getElementById("variant").value = product;
+  if (quantity) document.getElementById("quantity").value = quantity;
+  if (pickup) document.getElementById("pickup").value = pickup;
+  if (address) document.getElementById("address").value = address;
+}
+</script>
+</body>
+</html>
